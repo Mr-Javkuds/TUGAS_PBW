@@ -26,12 +26,20 @@ const themeButtons = document.querySelectorAll("[data-theme]");
 
 function setTheme(theme) {
   document.documentElement.setAttribute("data-bs-theme", theme);
+  document.cookie = `site-theme=${theme}; max-age=31536000; path=/; samesite=lax`;
   themeButtons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.theme === theme));
   });
 }
 
-setTheme(document.documentElement.getAttribute("data-bs-theme") || "light");
+const savedThemeCookie = document.cookie
+  .split("; ")
+  .find((cookie) => cookie.startsWith("site-theme="));
+const savedTheme = savedThemeCookie ? savedThemeCookie.split("=")[1] : null;
+const initialTheme = ["dark", "light"].includes(savedTheme)
+  ? savedTheme
+  : document.documentElement.getAttribute("data-bs-theme") || "light";
+setTheme(initialTheme);
 
 themeButtons.forEach((button) => {
   button.addEventListener("click", () => setTheme(button.dataset.theme));

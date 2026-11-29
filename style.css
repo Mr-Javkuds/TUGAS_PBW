@@ -173,3 +173,14 @@ footer a { text-decoration: none; }
   #profile .profile-sheet { padding: 1.35rem; }
   #profile .profile-table th, #profile .profile-table td { padding-block: .65rem; }
 }
+
+/* LOGIN */
+.login-page { display: flex; min-height: calc(100vh - 5rem); align-items: center; justify-content: center; padding: 3rem 1rem; }
+.login-card { width: 100%; max-width: 28rem; padding: clamp(1.5rem, 5vw, 2.5rem); border: 1px solid var(--schedule-border); border-radius: .75rem; background: var(--panel); }
+.login-card .form-label { color: var(--ink); }
+.login-card .form-control { border-color: var(--schedule-border); background: var(--page); color: var(--ink); }
+.login-card .form-control::placeholder { color: var(--muted); }
+.login-card .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 .25rem color-mix(in srgb, var(--accent), transparent 75%); }
+.login-description { color: var(--muted); }
+.login-back-link { color: var(--muted); text-decoration: none; }
+.login-back-link:hover { color: var(--ink); }
