@@ -1,4 +1,6 @@
 <?php
+session_start();
+include 'koneksi.php';
 $theme = $_COOKIE['site-theme'] ?? 'light';
 if (!in_array($theme, ['dark', 'light'], true)) {
   $theme = 'light';
@@ -8,20 +10,42 @@ $loginMessage = null;
 $loginSucceeded = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $username = $_POST['username'] ?? null;
+  $name = $_POST['username'] ?? null;
   $password = $_POST['password'] ?? null;
 
   if (
-    is_string($username) &&
+    is_string($name) &&
     is_string($password) &&
-    hash_equals('yasin', trim($username)) &&
-    hash_equals('admin', $password)
+    trim($name) !== '' &&
+    $password !== ''
   ) {
-    $loginSucceeded = true;
-    $loginMessage = 'Login berhasil. Selamat datang, yasin.';
+    $name = trim($name);
+    $passwordHash = md5($password);
+    $statement = $conn->prepare('SELECT id, password FROM user WHERE nama = ? LIMIT 1');
+    $statement->bind_param('s', $name);
+    $statement->execute();
+    $result = $statement->get_result();
+    $user = $result->fetch_assoc();
+
+    if ($user !== null && hash_equals($user['password'], $passwordHash)) {
+      session_regenerate_id(true);
+      $_SESSION['user_id'] = (int) $user['id'];
+      $_SESSION['username'] = $name;
+      $loginSucceeded = true;
+      $loginMessage = 'Login berhasil.';
+    } else {
+      $loginMessage = 'Username atau password salah.';
+    }
+
+    $statement->close();
   } else {
     $loginMessage = 'Username atau password salah.';
   }
+}
+
+if ($loginSucceeded) {
+  header('Location: admin.php');
+  exit;
 }
 ?>
 <!doctype html>
@@ -77,6 +101,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <p class="text-center mt-4 mb-0">
         <a class="login-back-link" href="index.html"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Kembali
           ke beranda</a>
+      </p>
+      <p class="text-center mt-2 mb-0">
+        <a class="login-back-link" href="register.php">Belum punya akun? Daftar</a>
       </p>
     </section>
   </main>
