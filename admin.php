@@ -144,7 +144,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' && isset($_GET['edit'])) {
   }
 }
 
-$articles = $conn->query('SELECT id, judul, tanggal, `text`, gmbr FROM article ORDER BY tanggal DESC, id DESC');
 ?>
 <!doctype html>
 <html lang="id">
@@ -153,6 +152,8 @@ $articles = $conn->query('SELECT id, judul, tanggal, `text`, gmbr FROM article O
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin – Kelola Artikel</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- CDN jQuery -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
   <main class="container py-5">
@@ -212,6 +213,17 @@ $articles = $conn->query('SELECT id, judul, tanggal, `text`, gmbr FROM article O
 
     <section aria-labelledby="articles-title">
       <h2 id="articles-title" class="h4 mb-3">Daftar artikel</h2>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <a class="btn btn-primary" href="admin.php#form-title">Tambah artikel</a>
+        </div>
+        <div class="col-md-6">
+          <div class="input-group">
+            <input type="text" id="search" class="form-control" placeholder="Ketikkan minimal 3 karakter untuk pencarian..." aria-label="Cari artikel">
+            <span class="input-group-text">Cari</span>
+          </div>
+        </div>
+      </div>
       <div class="table-responsive">
         <table class="table table-striped table-bordered align-middle">
           <thead class="table-light">
@@ -223,34 +235,38 @@ $articles = $conn->query('SELECT id, judul, tanggal, `text`, gmbr FROM article O
               <th scope="col">Aksi</th>
             </tr>
           </thead>
-          <tbody>
-            <?php if ($articles->num_rows === 0): ?>
-              <tr><td class="text-center text-body-secondary" colspan="5">Belum ada artikel.</td></tr>
-            <?php else: ?>
-              <?php while ($article = $articles->fetch_assoc()): ?>
-                <tr>
-                  <td><?= escapeArticleValue($article['judul']) ?></td>
-                  <td><?= escapeArticleValue($article['tanggal']) ?></td>
-                  <td><?= escapeArticleValue($article['text']) ?></td>
-                  <td><?= escapeArticleValue($article['gmbr']) ?></td>
-                  <td>
-                    <div class="d-flex gap-2">
-                      <a class="btn btn-sm btn-outline-primary" href="admin.php?edit=<?= (int) $article['id'] ?>">Ubah</a>
-                      <form action="admin.php" method="post" onsubmit="return confirm('Hapus artikel ini?');">
-                        <input type="hidden" name="csrf_token" value="<?= escapeArticleValue($_SESSION['article_csrf_token']) ?>">
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="id" value="<?= (int) $article['id'] ?>">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
-              <?php endwhile; ?>
-            <?php endif; ?>
-          </tbody>
+          <tbody id="result"></tbody>
         </table>
       </div>
     </section>
   </main>
+
+  <script>
+    // mengirim keyword ke article_search.php dengan jQuery AJAX (method POST)
+    // hasilnya ditampilkan pada <tbody id="result">
+    function loadData(keyword) {
+      $.ajax({
+        url: 'article_search.php',
+        method: 'POST',
+        data: { keyword: keyword },
+        success: function (data) {
+          $('#result').html(data);
+        }
+      });
+    }
+
+    $(document).ready(function () {
+      // saat halaman pertama dibuka, keyword kosong -> tampilkan semua data
+      loadData('');
+
+      // event keyup: kirim request hanya jika keyword kosong atau minimal 3 karakter
+      $('#search').on('keyup', function () {
+        var keyword = $(this).val();
+        if (keyword.length >= 3 || keyword.length === 0) {
+          loadData(keyword);
+        }
+      });
+    });
+  </script>
 </body>
 </html>
